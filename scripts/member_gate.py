@@ -30,7 +30,7 @@ def codes_script():
 
 def gate_html():
     return ('<div id="gate" class="gate">🔒 <b>会员专区</b> · 49号全遗漏表 ／ 热冷全榜 ／ 特码30期走势<br>'
-            '付费会员输入解锁码展开全量数据（会员证上有，如 <b>K7F2</b> 或 <b>M001</b>）<br>'
+            '付费会员输入解锁码展开全量数据（会员证上有，如 <b>K7F2</b> 或 <b>M0001</b>）<br>'
             '<input id="gateInput" placeholder="输入解锁码" maxlength="12">'
             '<button onclick="tryUnlock()">解 锁</button><span id="gateMsg"></span></div>')
 

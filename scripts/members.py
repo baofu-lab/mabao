@@ -6,7 +6,7 @@
   python scripts\\members.py list           台账一览（含到期状态）
   python scripts\\members.py card <昵称>    重出电子会员证PNG
 """
-import csv, io, os, random, subprocess, sys
+import csv, io, os, random, re, subprocess, sys
 from datetime import date, timedelta
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -27,15 +27,19 @@ def gen_code(rows):
 
 
 def migrate(rows):
-    """老台账补发解锁码"""
+    """老台账：补发解锁码 + 编号升位（M001 -> M0001，四位数）"""
     changed = False
     for r in rows:
         if not (r.get("code") or "").strip():
             r["code"] = gen_code(rows)
             changed = True
+        m = re.match(r"^M(\d{3})$", r.get("id", ""))
+        if m:
+            r["id"] = "M0" + m.group(1)
+            changed = True
     if changed:
         save(rows)
-        print("（已为老会员补发解锁码）")
+        print("（台账已迁移：解锁码/四位编号）")
 
 
 def load():
@@ -123,7 +127,7 @@ def main():
         if find(rows, name):
             print("已存在：", name)
             return
-        nid = "M%03d" % (len(rows) + 1)
+        nid = "M%04d" % (len(rows) + 1)
         t = date.today()
         r = {"id": nid, "name": name, "joined": t.isoformat(),
              "expire": (t + timedelta(days=30)).isoformat(), "renews": "1",
