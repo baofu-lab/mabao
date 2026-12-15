@@ -120,8 +120,10 @@ CSS = """
     .ball { width:28px; height:28px; font-size:12px; }
     .ball.sp { outline-width:2px; }
     .cols { flex-direction:column; }
-    table { display:block; overflow-x:auto; }
-    td,th { padding:4px 5px; font-size:12px; white-space:nowrap; }
+    table { width:100%; }
+    td,th { padding:4px 5px; font-size:12px; }
+    .tscroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .tscroll table { min-width:620px; }
     .omgrid { grid-template-columns:repeat(5,1fr); gap:4px; }
     .omcell b { font-size:14px; }
     .picks > div { gap:4px; }

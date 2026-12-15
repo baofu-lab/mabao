@@ -146,7 +146,7 @@ MEMBER_BLOCK = f"""
     <h3>热冷全榜 · 近30期（红框＝热号前10，蓝框＝冷号后10）</h3>
     <div class="omgrid">{chips}</div>
     <h3>特码近30期走势</h3>
-    <table><tr><th>期数</th><th>日期</th><th colspan="6">正码</th><th>特码</th><th>波色</th><th>单双</th><th>大小</th></tr>{trend30_rows}</table>
+    <div class="tscroll"><table><tr><th>期数</th><th>日期</th><th colspan="6">正码</th><th>特码</th><th>波色</th><th>单双</th><th>大小</th></tr>{trend30_rows}</table></div>
   </div>"""
 MEMBER_JS = codes_script() + unlock_js()
 
@@ -215,7 +215,7 @@ html = f"""<!DOCTYPE html>
   </div>
 
   <h2 class="sec">📈 特码近10期走势</h2>
-  <table><tr><th>期数</th><th>日期</th><th colspan="6">正码</th><th>特码</th><th>波色</th><th>单双</th><th>大小</th></tr>{trend_rows}</table>
+  <div class="tscroll"><table><tr><th>期数</th><th>日期</th><th colspan="6">正码</th><th>特码</th><th>波色</th><th>单双</th><th>大小</th></tr>{trend_rows}</table></div>
 
   <h2 class="sec">🐂 2026 丙午马年 · 生肖号码速查</h2>
   <div class="zgrid">{zod_cells}</div>
