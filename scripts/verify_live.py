@@ -11,10 +11,10 @@ def get(u):
 
 home = get(BASE)
 print("首页长度:", len(home))
-for k in ("红金马报站", "马报", "预测实验室", "backtest.html", "reports/latest-macau.html", "reports/latest-hk.html", "会员", "¥8.8"):
+for k in ("红金马报站", "马报", "预测实验室", "战绩榜", "board.html", "backtest.html", "reports/latest-macau.html", "reports/latest-hk.html", "会员", "¥8.8"):
     print("  %-28s %s" % (k, "✅" if k in home else "❌"))
 
-for sub in ("backtest.html", "reports/latest-macau.html", "reports/latest-hk.html"):
+for sub in ("backtest.html", "board.html", "reports/latest-macau.html", "reports/latest-hk.html"):
     try:
         h = get(BASE + sub)
         gate_ok = ("gateInput" in h and "CODES" in h) if sub.startswith("reports/") else True

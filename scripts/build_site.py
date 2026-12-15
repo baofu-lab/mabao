@@ -67,6 +67,91 @@ print("backtest OK | 追热 %.2f%% vs 随机 %.2f%% | χ²=%.1f %s" % (
     _st["hot"], _st["base_hot"], _st["chi2_full"],
     "公平✅" if _st["chi2_full"] < 65.2 else "有偏⚠️"))
 
+# 2.6) 会员战绩榜页（results.csv -> board.html）
+import results as RES
+
+
+def _medal(i):
+    return ("🥇", "🥈", "🥉")[i] if i < 3 else "#%d" % (i + 1)
+
+
+_rrows = RES.load_rows()
+_sm = RES.special_map()
+_by_issue = {}
+for r in _rrows:
+    _by_issue.setdefault(r["issue"], []).append(r)
+_secs = ""
+for iss in sorted(_by_issue, reverse=True)[:8]:
+    sp = _sm.get(iss, 0)
+    ranked = sorted(_by_issue[iss], key=lambda r: (-int(r["mult"]), r["member"]))
+    trs = ""
+    for i, r in enumerate(ranked):
+        win = int(r["hits"]) > 0
+        ph = "、".join(
+            ('<b style="color:#d3352f">%02d</b>' % int(p)) if int(p) == sp else ("%02d" % int(p))
+            for p in r["picks"].split(",") if p.strip())
+        trs += ("<tr><td>%s</td><td><b>%s</b></td><td>%s</td><td>%s</td><td>%s</td></tr>"
+                % (_medal(i), r["member"], ph, "🎯中" if win else "空",
+                   ('<b style="color:#d3352f">%s倍</b>' % r["mult"]) if win else "—"))
+    _secs += ('<h2 class="sec">第%s期 · 特码 %02d</h2><table>'
+              "<tr><th>名次</th><th>会员</th><th>投注号码（红＝特码）</th><th>结果</th><th>彩金</th></tr>%s</table>"
+              % (iss, sp, trs))
+_empty_note = ('<p style="margin:20px 0;color:#7a5c3e">还没有战绩——首期录入：'
+               "python scripts\\results.py add 期号 会员名 号码</p>")
+_secs_html = _secs if _secs else _empty_note
+
+_stat_rows = ""
+for i, s in enumerate(RES.stats_by_member(_rrows)):
+    _stat_rows += ('<tr><td>%s</td><td><b>%s</b></td><td>%d</td><td>%d</td><td>%.0f%%</td>'
+                   "<td><b>%d倍</b></td><td>%d倍</td><td>%s</td></tr>"
+                   % (_medal(i), s["name"], s["rounds"], s["wins"], s["winrate"] * 100,
+                      s["total_mult"], s["best"], s["streak_txt"]))
+
+_b = RES.best_row(_rrows)
+if _b:
+    _hall = ('<div class="hall">👑 名人堂 · 最大单期彩金<br><b>%s</b>　第%s期　押 [%s]　→　'
+             '<span class="big">%s倍</span></div>' % (_b["member"], _b["issue"], _b["picks"], _b["mult"]))
+else:
+    _hall = '<div class="hall">👑 名人堂 · 虚位以待，等第一个中奖的码民</div>'
+
+_BOARD_CSS = """
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"Microsoft YaHei","PingFang SC",sans-serif; background:#f5efe2; color:#4a2a18; }
+  .wrap { max-width:860px; margin:0 auto; padding:30px 20px; }
+  .masthead { text-align:center; background:linear-gradient(135deg,#b02326 0%,#8f1d21 46%,#7c1420 100%); border-radius:14px; padding:20px 16px 16px; box-shadow:0 3px 10px rgba(124,20,32,.35), inset 0 0 0 2px rgba(240,199,94,.55); }
+  .masthead h1 { font-size:38px; color:#ffd75e; letter-spacing:8px; font-family:"KaiTi","STKaiti","楷体",serif; text-shadow:0 2px 0 #7c1420, 0 3px 8px rgba(0,0,0,.35); }
+  .masthead .sub { margin-top:8px; font-size:13px; color:#ffe9b0; letter-spacing:2px; }
+  h2.sec { margin:22px 0 10px; font-size:19px; color:#8f1d21; border-left:6px solid #c8952f; padding-left:10px; }
+  table { width:100%; border-collapse:collapse; background:#fffdf6; border:1px solid #e8c877; margin-bottom:6px; }
+  td,th { padding:7px 10px; font-size:14px; border-bottom:1px solid #f3e6c4; text-align:left; }
+  th { background:linear-gradient(120deg,#a51e22,#8f1d21); color:#ffd75e; letter-spacing:1px; }
+  table tr:nth-child(even) td { background:#fdf7e6; }
+  .hall { margin-top:18px; background:linear-gradient(150deg,#fffbe9,#fdf3d7); border:2px solid #c8952f; outline:1px solid #a51e22; outline-offset:3px; border-radius:12px; padding:16px 20px; text-align:center; font-size:15px; color:#6b4a2a; line-height:2.1; }
+  .hall .big { font-size:30px; color:#d3352f; font-weight:bold; }
+  .nav { margin-top:20px; text-align:center; font-size:14px; }
+  .nav a { color:#8f1d21; margin:0 10px; }
+  .footer { margin-top:16px; border-top:1px solid #d8c49a; padding-top:10px; font-size:12px; color:#9a7c55; text-align:center; line-height:1.9; }
+"""
+
+board_html = f"""<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会员战绩榜 · 红金马报站</title><style>{_BOARD_CSS}</style></head>
+<body><div class="wrap">
+  <div class="masthead">
+    <h1>🏆 会员战绩榜</h1>
+    <div class="sub">红金马报站 · 每期更新 · 看看谁是街区最旺码民</div>
+  </div>
+  {_secs_html}
+  <h2 class="sec">📊 累计总榜</h2>
+  <table><tr><th>名次</th><th>会员</th><th>期数</th><th>中</th><th>胜率</th><th>累计彩金</th><th>最佳单期</th><th>状态</th></tr>{_stat_rows or '<tr><td colspan="8">暂无记录</td></tr>'}</table>
+  {_hall}
+  <div class="nav"><a href="index.html">← 返回首页</a><a href="reports/latest-macau.html">澳门马报 →</a><a href="backtest.html">预测实验室 →</a></div>
+  <div class="footer">战绩榜 v1.0 · 录入：python scripts\\results.py add 期号 会员名 号码 ｜ 特码命中＝42倍 ｜ 仅供娱乐，理性下注 🎲</div>
+</div></body></html>"""
+io.open(os.path.join(SITE, "board.html"), "w", encoding="utf-8").write(board_html)
+print("board OK | 会员%d人 / 战绩%d条" % (len(RES.stats_by_member(_rrows)), len(_rrows)))
+
 # 2) 首页
 html = f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -115,6 +200,11 @@ html = f"""<!DOCTYPE html>
       <span class="tag" style="background:#1f7a34">数据回测 · 每日更新</span>
       <h2>🔬 预测实验室</h2>
       <div class="issue">敢晒命中率的马报<br>追热 {_st["hot"]:.2f}% vs 随机 {_st["base_hot"]:.2f}% ｜ χ²={_st["chi2_full"]:.0f} 轮子公平✅</div>
+    </a>
+    <a class="card" href="board.html" style="border:2px solid #8f1d21">
+      <span class="tag">会员专属 · 每期更新</span>
+      <h2>🏆 战绩榜</h2>
+      <div class="issue">谁是街区最旺码民？<br>每期排行＋累计总榜＋名人堂</div>
     </a>
   </div>
 
