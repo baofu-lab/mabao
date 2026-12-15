@@ -192,6 +192,7 @@ from report_style import CSS
 
 html = f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>马报·澳门版 · 第{nxt_issue}期</title>
 <style>{CSS}</style></head><body><div class="page">
 

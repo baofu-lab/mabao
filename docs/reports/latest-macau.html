@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>马报·澳门版 · 第2026350期</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -104,6 +105,28 @@
   .omcell b { display:block; font-size:16px; color:#8f1d21; }
   .omcell.hot { border:2px solid #d3352f; background:#fff3ee; }
   .omcell.cold { border:2px solid #3461d3; background:#eef3ff; }
+
+  /* ===== 手机版（断点640：手机生效，794打印/桌面截图不受影响） ===== */
+  @media screen and (max-width:640px) {
+    .page { width:100%; min-height:0; padding:22px 12px 18px; }
+    .masthead { padding:14px 10px 12px; }
+    .masthead h1 { font-size:30px; letter-spacing:6px; }
+    .masthead .sub { font-size:11px; letter-spacing:1px; line-height:1.7; }
+    .banner { flex-direction:column; gap:6px; text-align:center; }
+    .banner .next { text-align:center; }
+    h2.sec { font-size:17px; }
+    .ball { width:28px; height:28px; font-size:12px; }
+    .ball.sp { outline-width:2px; }
+    .cols { flex-direction:column; }
+    table { display:block; overflow-x:auto; }
+    td,th { padding:4px 5px; font-size:12px; white-space:nowrap; }
+    .omgrid { grid-template-columns:repeat(5,1fr); gap:4px; }
+    .omcell b { font-size:14px; }
+    .picks > div { gap:4px; }
+    .picks b { width:auto; font-size:13px; }
+    .gate input { width:150px; }
+    .poem { font-size:15px; letter-spacing:0; }
+  }
 
   @media print { body { background:#fff; } .page { margin:0; } }
 </style></head><body><div class="page">

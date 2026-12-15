@@ -131,6 +131,13 @@ _BOARD_CSS = """
   .nav { margin-top:20px; text-align:center; font-size:14px; }
   .nav a { color:#8f1d21; margin:0 10px; }
   .footer { margin-top:16px; border-top:1px solid #d8c49a; padding-top:10px; font-size:12px; color:#9a7c55; text-align:center; line-height:1.9; }
+  @media screen and (max-width:600px) {
+    .masthead h1 { font-size:24px; letter-spacing:4px; }
+    .masthead .sub { font-size:11px; letter-spacing:1px; }
+    td,th { padding:5px 6px; font-size:12px; }
+    h2.sec { font-size:17px; }
+    .hall .big { font-size:22px; }
+  }
 """
 
 board_html = f"""<!DOCTYPE html>
@@ -178,6 +185,16 @@ html = f"""<!DOCTYPE html>
   .price {{ margin-top:14px; font-size:15px; background:rgba(255,255,255,.12); border-radius:10px; padding:12px 16px; line-height:1.9; }}
   .price b {{ color:#ffd75e; font-size:22px; }}
   .footer {{ margin-top:28px; border-top:1px solid #d8c49a; padding-top:10px; font-size:12px; color:#9a7c55; text-align:center; line-height:1.9; }}
+  @media (max-width:600px) {{
+    .masthead {{ padding:16px 10px 13px; }}
+    .masthead h1 {{ font-size:27px; letter-spacing:5px; }}
+    .masthead .sub {{ font-size:11px; letter-spacing:1px; line-height:1.7; }}
+    .cards {{ gap:10px; }}
+    .card {{ min-width:100%; }}
+    .member {{ padding:20px 16px; }}
+    .member h2 {{ font-size:20px; }}
+    .price b {{ font-size:19px; }}
+  }}
 </style></head><body><div class="wrap">
 
   <div class="masthead">
