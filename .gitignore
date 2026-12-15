@@ -7,3 +7,5 @@ _raw.png
 edge_err.log
 __pycache__/
 椹姤_*.html
+# 工作副本（仓库只存 docs/，site/ 本地生成）
+site/
