@@ -36,6 +36,22 @@ import shutil
 if mc: shutil.copy(mc, os.path.join(REPORTS, "latest-macau.html"))
 if hk: shutil.copy(hk, os.path.join(REPORTS, "latest-hk.html"))
 
+# 静态资源（收款码等）：assets/ -> site/assets/
+_assets = os.path.join(BASE, "assets")
+if os.path.isdir(_assets):
+    _dst = os.path.join(SITE, "assets")
+    if os.path.isdir(_dst):
+        shutil.rmtree(_dst)
+    shutil.copytree(_assets, _dst)
+_has_qr = os.path.isfile(os.path.join(_assets, "pay_qr.png"))
+QR_HTML = (
+    '<img src="assets/pay_qr.png" alt="微信收款码" style="width:160px;border-radius:12px;margin-top:12px;background:#fff;padding:8px">'
+    if _has_qr else
+    '<div style="margin:12px auto 0;width:160px;height:160px;border:2px dashed #f0c75e;'
+    'border-radius:12px;display:flex;align-items:center;justify-content:center;'
+    'font-size:12px;color:#ffe9b0;text-align:center;line-height:1.7">'
+    '微信收款码<br>截图放 assets\\pay_qr.png<br>重跑 build_site 即上墙</div>')
+
 # 2.5) 预测实验室整页（澳门马数据）
 from backtest_core import run_backtest, page_html
 import csv as _csv
@@ -55,15 +71,15 @@ print("backtest OK | 追热 %.2f%% vs 随机 %.2f%% | χ²=%.1f %s" % (
 html = f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>马报 · 线上站</title>
+<title>红金马报站</title>
 <style>
   * {{ margin:0; padding:0; box-sizing:border-box; }}
   body {{ font-family:"Microsoft YaHei","PingFang SC",sans-serif; background:#f5efe2; color:#3a2420; }}
   .wrap {{ max-width:860px; margin:0 auto; padding:32px 20px; }}
-  .masthead {{ text-align:center; border-bottom:4px double #8f1d21; padding-bottom:18px; }}
-  .masthead h1 {{ font-size:46px; color:#8f1d21; letter-spacing:12px; }}
-  .masthead h1 span {{ color:#d4a017; }}
-  .masthead .sub {{ margin-top:8px; font-size:14px; color:#7a5c3e; letter-spacing:2px; }}
+  .masthead {{ text-align:center; background:linear-gradient(135deg,#b02326 0%,#8f1d21 46%,#7c1420 100%); border-radius:14px; padding:22px 16px 18px; position:relative; box-shadow:0 3px 10px rgba(124,20,32,.35), inset 0 0 0 2px rgba(240,199,94,.55); }}
+  .masthead h1 {{ font-size:46px; color:#ffd75e; letter-spacing:12px; font-family:"KaiTi","STKaiti","楷体",serif; text-shadow:0 2px 0 #7c1420, 0 3px 8px rgba(0,0,0,.35); }}
+  .masthead h1 span {{ color:#fff3d1; }}
+  .masthead .sub {{ margin-top:9px; font-size:13px; color:#ffe9b0; letter-spacing:2px; }}
   .cards {{ display:flex; gap:16px; margin:26px 0; flex-wrap:wrap; }}
   .card {{ flex:1; min-width:260px; background:#fff; border:1px solid #e0cfa8; border-radius:14px; padding:22px; text-align:center; text-decoration:none; color:inherit; transition:transform .15s; }}
   .card:hover {{ transform:translateY(-3px); box-shadow:0 6px 18px rgba(143,29,33,.15); }}
@@ -80,8 +96,8 @@ html = f"""<!DOCTYPE html>
 </style></head><body><div class="wrap">
 
   <div class="masthead">
-    <h1>马<span>报</span> 🐴</h1>
-    <div class="sub">澳门六合彩 · 每日一期 ｜ 码民专用数据参考 ｜ 暴富项目出品</div>
+    <h1>🏮 红金<span>马报</span>站 🏮</h1>
+    <div class="sub">澳门六合彩 · 每日一期 ｜ 码民数据参考 ｜ 会员凭解锁码看全量数据 ｜ 暴富项目出品</div>
   </div>
 
   <div class="cards">
@@ -113,12 +129,13 @@ html = f"""<!DOCTYPE html>
     </ul>
     <div class="price">
       月费 <b>¥8.8</b> ／ 季费 ¥24 ／ 年费 ¥88<br>
-      微信群收款即开通，当场发编号会员证 ｜ 前10名送「本命生肖号码卡」
+      <b>注册三步：</b>① 扫收款码付款 → ② 群里领解锁码+电子会员证 → ③ 马报页输入解锁码，全量数据展开<br>
+      {QR_HTML}
     </div>
   </div>
 
   <div class="footer">
-    马报线上站 v1.0 ｜ 生成于 2026-12-16 ｜ 数据每日自动更新<br>
+    红金马报站 v2.0 ｜ 数据每日自动更新 ｜ 会员系统：解锁码登录<br>
     赔率参考 1:40~47 ｜ 期望值≈0.85元/元 ｜ 仅供娱乐，理性下注 🎲
   </div>
 </div></body></html>"""

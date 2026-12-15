@@ -6,7 +6,7 @@
   python scripts\\members.py list           台账一览（含到期状态）
   python scripts\\members.py card <昵称>    重出电子会员证PNG
 """
-import csv, io, os, subprocess, sys
+import csv, io, os, random, subprocess, sys
 from datetime import date, timedelta
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -15,7 +15,27 @@ DB = os.path.join(BASE, "members.csv")
 CARDIR = os.path.join(BASE, "members_cards")
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 PRICE = 8.8
-HEADER = ["id", "name", "joined", "expire", "renews"]
+HEADER = ["id", "name", "joined", "expire", "renews", "code"]
+ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # 去掉易混的 0/O/1/I
+
+
+def gen_code(rows):
+    while True:
+        c = "".join(random.choice(ALPHA) for _ in range(4))
+        if all((r.get("code") or "").upper() != c for r in rows):
+            return c
+
+
+def migrate(rows):
+    """老台账补发解锁码"""
+    changed = False
+    for r in rows:
+        if not (r.get("code") or "").strip():
+            r["code"] = gen_code(rows)
+            changed = True
+    if changed:
+        save(rows)
+        print("（已为老会员补发解锁码）")
 
 
 def load():
@@ -72,7 +92,7 @@ def card_html(r):
   <div class="mid">
     <div class="who"><b>{r["name"]}</b>
       <small>入会 {r["joined"]} ｜ 有效期至 {r["expire"]} ｜ 已续 {r["renews"]} 期</small></div>
-    <div class="no"><b>{r["id"]}</b><small>月费 ¥8.8 · 微信群收款开通</small></div>
+    <div class="no"><b>{r["id"]}</b><small>解锁码 {r.get("code", "----")} · ¥8.8/月</small></div>
   </div>
   <div class="foot"><span>不谈预测 · 只谈确定性</span><span>baofu-lab.github.io/mabao</span></div>
 </div></body></html>"""
@@ -97,6 +117,7 @@ def make_card(r):
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "list"
     rows = load()
+    migrate(rows)
     if cmd == "add":
         name = sys.argv[2]
         if find(rows, name):
@@ -105,11 +126,13 @@ def main():
         nid = "M%03d" % (len(rows) + 1)
         t = date.today()
         r = {"id": nid, "name": name, "joined": t.isoformat(),
-             "expire": (t + timedelta(days=30)).isoformat(), "renews": "1"}
+             "expire": (t + timedelta(days=30)).isoformat(), "renews": "1",
+             "code": gen_code(rows)}
         rows.append(r)
         save(rows)
         p = make_card(r)
-        print("新会员 %s「%s」｜ ¥%.1f/月 ｜ 至%s" % (nid, name, PRICE, r["expire"]))
+        print("新会员 %s「%s」｜ 解锁码 %s ｜ ¥%.1f/月 ｜ 至%s"
+              % (nid, name, r["code"], PRICE, r["expire"]))
         print("会员证:", p or "(edge未出图)")
     elif cmd == "renew":
         r = find(rows, sys.argv[2])
@@ -129,8 +152,9 @@ def main():
         if not rows:
             print("台账空空——第一位会员在哪？")
         for r in rows:
-            print("%s %-10s 加入%s ｜ 到期%s %s ｜ 续费%s次"
-                  % (r["id"], r["name"], r["joined"], r["expire"], status(r), r["renews"]))
+            print("%s/%s %-10s 加入%s ｜ 到期%s %s ｜ 续费%s次"
+                  % (r["id"], r.get("code", "-"), r["name"], r["joined"],
+                     r["expire"], status(r), r["renews"]))
         print("—— 共%d人 ｜ 月收入潜力 ¥%.1f/人 ｜ 定价：月8.8 / 季24 / 年88" % (len(rows), PRICE))
 
 

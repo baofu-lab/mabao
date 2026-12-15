@@ -93,5 +93,20 @@ CSS = """
   .footer { margin-top:18px; background:linear-gradient(120deg,#8f1d21,#7c1420); border-radius:8px;
     padding:9px 14px; font-size:11px; color:#ffe9b0; display:flex; justify-content:space-between; }
 
+  /* ===== 会员门（解锁码） ===== */
+  .gate { margin-top:18px; background:#fffdf6; border:2px dashed #c8952f; border-radius:10px; padding:14px 16px; text-align:center; font-size:14px; color:#7a5c3e; line-height:1.8; }
+  .gate input { margin:8px 8px 0; padding:7px 12px; border:1px solid #c8952f; border-radius:8px; font-size:14px; width:230px; }
+  .gate button { padding:7px 18px; border:none; border-radius:8px; background:linear-gradient(120deg,#b02326,#8f1d21); color:#ffd75e; font-size:14px; font-weight:bold; cursor:pointer; }
+  .gate a { color:#8f1d21; }
+  #gateMsg { color:#a51e22; font-weight:bold; }
+
+  /* ===== 会员专属数据格 ===== */
+  .member-sec h3 { margin:16px 0 6px; font-size:15px; color:#8f1d21; border-left:4px solid #c8952f; padding-left:8px; }
+  .omgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:8px; }
+  .omcell { background:#fffdf6; border:1px solid #e8c877; border-radius:8px; padding:6px 2px; text-align:center; font-size:11px; color:#7a5c3e; }
+  .omcell b { display:block; font-size:16px; color:#8f1d21; }
+  .omcell.hot { border:2px solid #d3352f; background:#fff3ee; }
+  .omcell.cold { border:2px solid #3461d3; background:#eef3ff; }
+
   @media print { body { background:#fff; } .page { margin:0; } }
 """

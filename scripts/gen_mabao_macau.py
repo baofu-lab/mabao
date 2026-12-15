@@ -136,6 +136,39 @@ PICKS_BLOCK = f"""
     <div><b>👣跟昨日派</b>{_yb}<small>第{latest["issue"]}期七个号，金圈＝特码</small></div>
   </div>"""
 
+# ---------- 会员专属区（member_gate：解锁码登录展开） ----------
+from member_gate import codes_script, gate_html, unlock_js
+
+recent30 = list(reversed(draws[-30:]))
+om_hotset = {n for n, _ in om_top10}
+om_cells = "".join(
+    '<div class="omcell%s"><b>%02d</b>%d期</div>'
+    % (" hot" if n in om_hotset else "", n, omission[n]) for n in range(1, 50))
+_freq_sorted = sorted(range(1, 50), key=lambda n: (-freq30.get(n, 0), n))
+chips = "".join(
+    '<div class="omcell%s"><b>%02d</b>%d回</div>'
+    % (" hot" if i < 10 else (" cold" if i >= 39 else ""), n, freq30.get(n, 0))
+    for i, n in enumerate(_freq_sorted))
+trend30_rows = "".join(
+    f'<tr><td>{d["issue"]}</td><td>{d["date"][5:]}</td>'
+    + "".join("<td>%s</td>" % ball(x) for x in d["main"])
+    + "<td>%s</td>" % ball(d["special"], True)
+    + f'<td>{WAVE_CN[d["wave"][6]]}</td><td>{odd_even(d["special"])}</td><td>{big_small(d["special"])}</td></tr>'
+    for d in recent30)
+_GATE = gate_html()
+MEMBER_BLOCK = f"""
+  {_GATE}
+  <h2 class="sec member-sec">👑 会员专属 · 全量数据</h2>
+  <div class="member-sec">
+    <h3>49号全遗漏表（红框＝当前遗漏TOP5）</h3>
+    <div class="omgrid">{om_cells}</div>
+    <h3>热冷全榜 · 近30期（红框＝热号前10，蓝框＝冷号后10）</h3>
+    <div class="omgrid">{chips}</div>
+    <h3>特码近30期走势</h3>
+    <table><tr><th>期数</th><th>日期</th><th colspan="6">正码</th><th>特码</th><th>波色</th><th>单双</th><th>大小</th></tr>{trend30_rows}</table>
+  </div>"""
+MEMBER_JS = codes_script() + unlock_js()
+
 hot_rows = "".join(
     f'<tr><td>{i+1}</td><td>{ball(n)}</td><td><div class="bar" style="width:{c*100//hot_top10[0][1]}%"></div></td><td><b>{c}</b>次</td></tr>'
     for i, (n, c) in enumerate(hot_top10))
@@ -209,11 +242,12 @@ html = f"""<!DOCTYPE html>
   <div class="jiyue"><b>解曰</b>（每行都有出处）：{jiyue}</div>
 {PICKS_BLOCK}
 {LAB_SECTION}
+{MEMBER_BLOCK}
   <div class="footer">
     <span>马报·澳门版 v1.0 ｜ 生成于 2026-12-16 ｜ 每日更新（周二至周日同步港马路线可选）</span>
     <span>赔率参考 1:40~47 ｜ 期望值≈0.85元/元 ｜ 仅供娱乐，理性下注 🎲</span>
   </div>
-</div></body></html>"""
+</div>{MEMBER_JS}</body></html>"""
 
 out = BASE + "\\马报_澳门版_第%s期.html" % nxt_issue
 io.open(out, "w", encoding="utf-8").write(html)
