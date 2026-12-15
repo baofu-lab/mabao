@@ -1,0 +1,9 @@
+# ---- 产物与缓存（本地留档，不进仓库） ----
+*.png
+.edgeprofile/
+raw_2026.html
+mabao_tmp.html
+_raw.png
+edge_err.log
+__pycache__/
+马报_*.html

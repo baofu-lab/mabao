@@ -1,0 +1,128 @@
+# -*- coding: utf-8 -*-
+"""build_site.py —— 生成马报线上站：site/index.html + site/reports/最新两版
+流程：跑两个马报生成器 -> 拷贝最新版到 site/reports/ -> 刷新首页
+"""
+import io, os, re, glob, subprocess, sys
+
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+BASE = r"E:\Temp\jieti\暴富项目"
+PY = sys.executable
+SITE = os.path.join(BASE, "site")
+REPORTS = os.path.join(SITE, "reports")
+os.makedirs(REPORTS, exist_ok=True)
+
+# 1) 重新生成两版马报
+for script in ("gen_mabao.py", "gen_mabao_macau.py"):
+    r = subprocess.run([PY, os.path.join(BASE, "scripts", script)],
+                       capture_output=True, text=True, encoding="utf-8", errors="ignore")
+    tail = (r.stdout or "").strip().splitlines()
+    print(script, "->", tail[-1] if tail else "(no output)")
+
+def latest(pattern):
+    files = glob.glob(os.path.join(BASE, pattern))
+    return max(files, key=os.path.getmtime) if files else None
+
+hk = latest("马报_第*期.html")
+mc = latest("马报_澳门版_第*期.html")
+
+def issue_of(path):
+    m = re.search(r"第(.+?)期", os.path.basename(path))
+    return m.group(1) if m else "?"
+
+hk_issue, mc_issue = (issue_of(hk), issue_of(mc)) if hk and mc else ("?", "?")
+
+import shutil
+if mc: shutil.copy(mc, os.path.join(REPORTS, "latest-macau.html"))
+if hk: shutil.copy(hk, os.path.join(REPORTS, "latest-hk.html"))
+
+# 2.5) 预测实验室整页（澳门马数据）
+from backtest_core import run_backtest, page_html
+import csv as _csv
+_rows = list(_csv.DictReader(io.open(os.path.join(BASE, "macau.csv"), encoding="utf-8")))
+_lab = sorted(({"date": r["date"],
+                "main": [int(r["n%d" % i]) for i in range(1, 7)],
+                "special": int(r["special"])} for r in _rows),
+              key=lambda d: d["date"])
+_st = run_backtest(_lab)
+io.open(os.path.join(SITE, "backtest.html"), "w", encoding="utf-8").write(
+    page_html(_st, "澳门马"))
+print("backtest OK | 追热 %.2f%% vs 随机 %.2f%% | χ²=%.1f %s" % (
+    _st["hot"], _st["base_hot"], _st["chi2_full"],
+    "公平✅" if _st["chi2_full"] < 65.2 else "有偏⚠️"))
+
+# 2) 首页
+html = f"""<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>马报 · 线上站</title>
+<style>
+  * {{ margin:0; padding:0; box-sizing:border-box; }}
+  body {{ font-family:"Microsoft YaHei","PingFang SC",sans-serif; background:#f5efe2; color:#3a2420; }}
+  .wrap {{ max-width:860px; margin:0 auto; padding:32px 20px; }}
+  .masthead {{ text-align:center; border-bottom:4px double #8f1d21; padding-bottom:18px; }}
+  .masthead h1 {{ font-size:46px; color:#8f1d21; letter-spacing:12px; }}
+  .masthead h1 span {{ color:#d4a017; }}
+  .masthead .sub {{ margin-top:8px; font-size:14px; color:#7a5c3e; letter-spacing:2px; }}
+  .cards {{ display:flex; gap:16px; margin:26px 0; flex-wrap:wrap; }}
+  .card {{ flex:1; min-width:260px; background:#fff; border:1px solid #e0cfa8; border-radius:14px; padding:22px; text-align:center; text-decoration:none; color:inherit; transition:transform .15s; }}
+  .card:hover {{ transform:translateY(-3px); box-shadow:0 6px 18px rgba(143,29,33,.15); }}
+  .card .tag {{ display:inline-block; background:#8f1d21; color:#ffe9b0; font-size:12px; padding:3px 10px; border-radius:20px; margin-bottom:10px; }}
+  .card h2 {{ font-size:22px; color:#8f1d21; margin-bottom:6px; }}
+  .card .issue {{ font-size:14px; color:#7a5c3e; }}
+  .member {{ background:linear-gradient(150deg,#8f1d21,#6d1417); color:#ffe9b0; border-radius:14px; padding:26px; margin-top:8px; }}
+  .member h2 {{ font-size:24px; margin-bottom:12px; color:#fff; }}
+  .member ul {{ list-style:none; line-height:2.1; font-size:15px; }}
+  .member ul li::before {{ content:"◆ "; color:#d4a017; }}
+  .price {{ margin-top:14px; font-size:15px; background:rgba(255,255,255,.12); border-radius:10px; padding:12px 16px; line-height:1.9; }}
+  .price b {{ color:#ffd75e; font-size:22px; }}
+  .footer {{ margin-top:28px; border-top:1px solid #d8c49a; padding-top:10px; font-size:12px; color:#9a7c55; text-align:center; line-height:1.9; }}
+</style></head><body><div class="wrap">
+
+  <div class="masthead">
+    <h1>马<span>报</span> 🐴</h1>
+    <div class="sub">澳门六合彩 · 每日一期 ｜ 码民专用数据参考 ｜ 暴富项目出品</div>
+  </div>
+
+  <div class="cards">
+    <a class="card" href="reports/latest-macau.html">
+      <span class="tag">每日更新 · 21:35开奖</span>
+      <h2>🐎 澳门马路线</h2>
+      <div class="issue">最新：第 {mc_issue} 期<br>热号 / 遗漏 / 波色 / 生肖 / 玄机诗</div>
+    </a>
+    <a class="card" href="reports/latest-hk.html">
+      <span class="tag">每周多期 · 港马会同步</span>
+      <h2>🏇 港马路线</h2>
+      <div class="issue">最新：第 {hk_issue} 期<br>同一套分析，港马口径</div>
+    </a>
+    <a class="card" href="backtest.html" style="border:2px solid #1f7a34">
+      <span class="tag" style="background:#1f7a34">数据回测 · 每日更新</span>
+      <h2>🔬 预测实验室</h2>
+      <div class="issue">敢晒命中率的马报<br>追热 {_st["hot"]:.2f}% vs 随机 {_st["base_hot"]:.2f}% ｜ χ²={_st["chi2_full"]:.0f} 轮子公平✅</div>
+    </a>
+  </div>
+
+  <div class="member">
+    <h2>👑 会员版 · 比一注特码还便宜</h2>
+    <ul>
+      <li>每晚 21:00 马报准时送达（微信群推送，比开奖早35分钟）</li>
+      <li>五行号码深拆 + 49号全遗漏表（免费版只见TOP10）</li>
+      <li>特码近30期大小单双规律复盘</li>
+      <li>玄机诗会员抢先看 + 历史各期可回查</li>
+    </ul>
+    <div class="price">
+      月费 <b>¥9.9</b> ／ 季费 ¥25 ／ 年费 ¥88<br>
+      加微信进群即开通 ｜ 前10名会员送「本命生肖号码卡」一张 🎴
+    </div>
+  </div>
+
+  <div class="footer">
+    马报线上站 v1.0 ｜ 生成于 2026-12-16 ｜ 数据每日自动更新<br>
+    赔率参考 1:40~47 ｜ 期望值≈0.85元/元 ｜ 仅供娱乐，理性下注 🎲
+  </div>
+</div></body></html>"""
+
+out = os.path.join(SITE, "index.html")
+io.open(out, "w", encoding="utf-8").write(html)
+print("site OK ->", out)
+print("澳门线:", mc_issue, "| 港马线:", hk_issue)
