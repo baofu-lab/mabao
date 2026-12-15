@@ -1,0 +1,23 @@
+# -*- coding: utf-8 -*-
+"""verify_live.py —— 验证线上站点内容 + 子页面连通性"""
+import urllib.request, sys
+
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+BASE = "https://baofu-lab.github.io/mabao/"
+
+def get(u):
+    req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
+    return urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
+
+home = get(BASE)
+print("首页长度:", len(home))
+for k in ("马报", "预测实验室", "backtest.html", "reports/latest-macau.html", "reports/latest-hk.html", "会员"):
+    print("  %-28s %s" % (k, "✅" if k in home else "❌"))
+
+for sub in ("backtest.html", "reports/latest-macau.html", "reports/latest-hk.html"):
+    try:
+        h = get(BASE + sub)
+        tag = "OK" if "<title>" in h and len(h) > 2000 else "SHORT"
+        print("%-30s %s (%d bytes)" % (sub, tag, len(h)))
+    except Exception as e:
+        print("%-30s FAIL %s" % (sub, e))
